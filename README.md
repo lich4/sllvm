@@ -58,14 +58,7 @@ In practice, it is often necessary to apply different levels of obfuscation base
 * **Function Annotations**: Using attributes like `__attribute((__annotate__(("fla"))))` (or the modern syntax `[[clang::annotate("fla")]]`); however, this is restricted to `C/C++` and is not supported by `Objective-C or` other languages.
 * **Marker Functions**: Designating specific functions as markers, as shown below; this method provides support for `Objective-C`.
 
-All of the aforementioned methods have their limitations—they either require intrusive code changes, fail to provide control at the function level, or are restricted to specific languages. This project utilizes a configuration file to define which functions and modules should be obfuscated, ensuring compatibility with the majority of compiler frontends and programming languages. Consequently, `SLLVM` employs a configuration file (`sllvm.json`) to enable deeply customized obfuscation strategies.
-
-### Key Configuration Fields
-
-* `policies`: Defines module and function-level strategies using regex.
-* `ce_mode_stack`: Enables string decryption on the stack rather than the static data segment.
-* `fcc_type`: Customizes the randomized calling convention (e.g., using only integer or floating-point registers).
-* `fla_invoke_op`: Ensures compatibility with functions containing exception handling.
+All of the aforementioned methods have their limitations—they either require intrusive code changes, fail to provide control at the function level, or are restricted to specific languages. This project utilizes a configuration file (`sllvm.json`) to define which functions and modules should be obfuscated, ensuring compatibility with the majority of compiler frontends and programming languages.
 
 ### Primary/Secondary Fields
 

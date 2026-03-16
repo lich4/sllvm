@@ -16,23 +16,23 @@ English · [中文](README_zh.md)
 ## Obfuscation Capabilities
 
 * Data Encryption
-    * `CE`      Constant Encryption (String obfuscation).
+    * [CE](#string-encryption)                  Constant Encryption (String obfuscation).
 * Control Flow Obfuscation
-    * `FLA`     Control Flow Flattening.
-    * `BCF`     Bogus Control Flow.
-    * `ECF`     Novel Control Flow obfuscation.
+    * [FLA](#control-flow-flattening)           Control Flow Flattening.
+    * [BCF](#bogus-control-flow)                Bogus Control Flow.
+    * [ECF](#novel-control-flow)                Novel Control Flow obfuscation.
 * Function-Level Obfuscation
-    * `FW`      Function Wrapper (Function nesting).
-    * `FCC`     Function Calling Convention obfuscation.
+    * [FW](#function-wrapper)                   Function Wrapper (Function nesting).
+    * [FCC](#calling-convention-obfuscation)    Function Calling Convention obfuscation.
 * Instruction-Level Obfuscation
-    * `IBR`     Indirect Branch.
-    * `ICALL`   Indirect Call.
-    * `IGV`     Indirect Global Variable reference.
-    * `SVC`     Supervisor Call (System call) obfuscation.
-    * `SPLIT`   Instruction Splitting.
-* 其他
-    * `INLINE`  Function Inlining.
-    * `SEC`     Anti-debugging/Security protection.
+    * [IBR](#indirect-branch)                   Indirect Branch.
+    * [ICALL](#indirect-call)                   Indirect Call.
+    * [IGV](#indirect-gv)                       Indirect Global Variable reference.
+    * [SVC](#system-call-obfuscation)           Supervisor Call (System call) obfuscation.
+    * [SPLIT](#instruction-splitting)           Instruction Splitting.
+* Others
+    * [INLINE](#function-inlining)              Function Inlining.
+    * [SEC](#security-protection)               Anti-debugging/Security protection.
 
 ---
 
@@ -154,7 +154,7 @@ A typical SLLVM configuration file sllvm.json is as follows::
 
 ## Supported Obfuscation Methods
 
-### String Encryption(`CE`)
+### String Encryption
 
 Currently, `SLLVM`'s `CE` supports arm64/arm64e, `Objective-C` constant strings, and stack-based decryption via `ce_mode_stack`. Unlike `Hikari`, which performs module-level obfuscation, `SLLVM` operates at the function level. This allows users to obfuscate all strings within specific functions, which is particularly useful for handling `header-only `libraries.
 
@@ -198,7 +198,7 @@ CE Static Area
 CE Stack Area  
 ![CE Stack Area](screenshots/sllvm_ce_stack_algo.png)
 
-### Control Flow Flattening(`FLA`)
+### Control Flow Flattening
 
 Transforms control flow from sequential execution into a switch-case loop structure. Key differences from `Hikari` include:
 * **Signature Weakening**: Significantly reduces common `FLA` patterns, such as state variables, in-degrees, dispatcher blocks, and single-loop structures.
@@ -222,7 +222,7 @@ int main(int argc, char** argv) {
 FLA Full  
 ![FLA Full](screenshots/sllvm_fla_full.png)
 
-### Bogus Control Flow(`BCF`)
+### Bogus Control Flow
 
 Inserts "always-false" conditional branches into the sequential control flow. Key differences from `Hikari` include:
 * **Release Stability**: The obfuscation is not reverted or optimized away by the compiler during `Release` builds.
@@ -249,16 +249,16 @@ BCF Constant
 BCF Variable  
 ![BCF Variable](screenshots/sllvm_bcf_var.png)
 
-### Novel Control Flow(`ECF`)
+### Novel Control Flow
 
 A brand-new obfuscation approach designed to counter tracing and symbolic execution by tools like Angr.
 
-### Function Wrappe(`FW`)
+### Function Wrapper
 
 Performs nesting on sub-functions directly called by the designated function. Key difference from `Hikari`:
 * The obfuscation is not reverted or optimized away by the compiler during `Release` builds.
 
-### Function Calling Convention Obfuscation(`FCC`)
+### Calling Convention Obfuscation
 
 Converts standard C calling conventions into randomized ones, altering the registers used for parameters and return values. Currently, this is partially implemented for ARM64.
 
@@ -294,7 +294,7 @@ FCC using`X8(X8,X1,X6,...)`
 FCC using`D26(D26,D2,X15,...)`  
 ![FCC_FULL](screenshots/sllvm_fcc_full.png)
 
-### Indirect Branch(`IBR`)
+### Indirect Branch
 
 Key differences from Hikari:
 * The obfuscation is not reverted by the compiler when compiling in `Release` mode.
@@ -318,7 +318,7 @@ int main(int argc, char** argv) {
 IBR Full  
 ![IBR Full](screenshots/sllvm_ibr_full.png)
 
-### System Call Obfuscation(`SVC`)
+### System Call Obfuscation
 
 Converts standard system call functions into direct `SVC` (Supervisor Call) instructions.
 
@@ -338,7 +338,7 @@ SVC Base
 SVC Custom1  
 ![SVC Custom1](screenshots/sllvm_svc_usr1.png)
 
-### Instruction Splitting(`SPLIT`)
+### Instruction Splitting
 
 Splits a function's instructions and scatters them across random addresses throughout the entire module.
 
@@ -372,11 +372,11 @@ int main(int argc, const char** argv) {
 SPLIT Full  
 ![SPLIT Full](screenshots/sllvm_split_full.png)
 
-### Function Inlining(`INLINE`)
+### Function Inlining
 
 Inlines all sub-functions called by a specified function into the current function's body.
 
-### Security Protection(`SEC`)
+### Security Protection
 
 Inserts anti-debugging logic directly into the specified functions.
 

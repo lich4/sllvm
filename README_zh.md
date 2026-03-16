@@ -16,23 +16,23 @@
 ## 混淆能力
 
 * 数据加密
-    * `CE`      只设计字符串混淆
+    * [CE](#字符串加密)         只设计字符串混淆
 * 控制流混淆
-    * `FLA`     控制流平坦化
-    * `BCF`     控制流伪造
-    * `ECF`     控制流另类混淆
+    * [FLA](#控制流平坦化)      控制流平坦化
+    * [BCF](#控制流伪造)        控制流伪造
+    * [ECF](#控制流另类混淆)    控制流另类混淆
 * 函数级混淆
-    * `FW`      函数嵌套
-    * `FCC`     调用约定混淆
+    * [FW](#函数嵌套)           函数嵌套
+    * [FCC](#调用约定混淆)      调用约定混淆
 * 指令级混淆
-    * `IBR`     间接跳转
-    * `ICALL`   间接调用
-    * `IGV`     间接数据引用
-    * `SVC`     系统调用混淆
-    * `SPLIT`   拆分指令
+    * [IBR](#间接跳转)          间接跳转
+    * [ICALL](#间接调用)        间接调用
+    * [IGV](#间接全局变量)      间接数据引用
+    * [SVC](#系统调用混淆)      系统调用混淆
+    * [SPLIT](#拆分指令)        拆分指令
 * 其他
-    * `INLINE`  内联子函数
-    * `SEC`     反调试
+    * [INLINE](#内联子函数)     内联子函数
+    * [SEC](#安全防护)          反调试
 
 ---
 
@@ -166,7 +166,7 @@ extern void hikari_fla(void);
 
 ## 支持的混淆方式
 
-### 字符串加密(`CE`)
+### 字符串加密
 
 目前`SLLVM`的`CE`支持`arm64`/`arm64e`, 支持`Objective-C`常量字符串, 支持栈解密`ce_mode_stack`, `CE`是函数级混淆而非`Hikari`的模块级, 因此可以对指定函数中的所有字符串做混淆, 这样在处理`header-only`更方便.
 
@@ -181,7 +181,8 @@ extern void hikari_fla(void);
 #### `ce_mode_stack`
 
 用于控制是否在栈上解密字符串. 若`ce_mode_stack`未开启, 则采取和`Hikari`同样的方式处理. `Hikari`字符串混淆, `SLLVM`的`ce_mode_stack`(S)模式, 基于C++模板元的字符串混淆, 这三种方式对比如下:
-|           |`Hikari`   |`SLLVM`S模式|C++模板元  |
+
+|项         |`Hikari`   |`SLLVM`S模式|C++模板元  |
 |-          |-          |-          |-          |
 |加密位置   |静态区     |静态区      |静态区/立即数|
 |解密时机   |函数头     |函数头      |引用前    |
@@ -195,7 +196,7 @@ extern void hikari_fla(void);
 
 注意: 
 * 目前`OLLVM系`没有实现对字符串混淆进行栈解密的, 因为字符串常量的本质是静态数据, 难以在IR层判断字符串是否可能发生逃逸. 
-* 在`SLLVM`中`启用`ce_mode_stack`后字符串会从静态数据降级为栈数据, 因此有特殊使用方式.
+* 在`SLLVM`中启用`ce_mode_stack`后字符串会从静态数据降级为栈数据, 因此有特殊使用方式.
 
 #### 展示
 
@@ -212,7 +213,7 @@ CE静态区
 CE栈区  
 ![CE栈区](screenshots/sllvm_ce_stack_algo.png)
 
-### 控制流平坦化(`FLA`)
+### 控制流平坦化
 
 将控制流从顺序执行转换为switch-case循环执行, 与`Hikari`的区别:
 * 弱化了大量`FLA`特征(状态变量/入度/分发块/单循环)
@@ -236,7 +237,7 @@ int main(int argc, char** argv) {
 FLA全开  
 ![FLA全开](screenshots/sllvm_fla_full.png)
 
-### 控制流伪造(`BCF`)
+### 控制流伪造
 
 向顺序执行的控制流插入条件恒假的条件分支, 与`Hikari`的区别:
 * 混淆不会在Release下编译时被编译器还原
@@ -263,16 +264,16 @@ BCF常量
 BCF变量  
 ![BCF变量](screenshots/sllvm_bcf_var.png)
 
-### 控制流另类混淆(`ECF`)
+### 控制流另类混淆
 
 全新的混淆思路, 可以对抗`Angr`等工具跟踪
 
-### 函数嵌套(`FW`)
+### 函数嵌套
 
 对指定函数直接调用的子函数执行嵌套, 与`Hikari`的区别:
 * 混淆不会在Release下编译时被编译器还原
 
-### 调用约定混淆(`FCC`)
+### 调用约定混淆
 
 对常规C调用约定转换为随机调用约定, 改变参数和返回值所用寄存器, 目前只实现ARM64的部分
 
@@ -308,7 +309,7 @@ FCC使用`X8(X8,X1,X6,...)`
 FCC使用`D26(D26,D2,X15,...)`  
 ![FCC_FULL](screenshots/sllvm_fcc_full.png)
 
-### 间接跳转(`IBR`)
+### 间接跳转
 
 与`Hikari`的区别:
 * 混淆不会在Release下编译时被编译器还原
@@ -332,7 +333,7 @@ int main(int argc, char** argv) {
 IBR全开  
 ![IBR全开](screenshots/sllvm_ibr_full.png)
 
-### 系统调用混淆(`SVC`)
+### 系统调用混淆
 
 将系统调用函数转SVC
 
@@ -352,7 +353,7 @@ SVC基础
 SVC自定义1  
 ![SVC自定义1](screenshots/sllvm_svc_usr1.png)
 
-### 拆分指令(`SPLIT`)
+### 拆分指令
 
 将函数指令拆分到整个模块的随机地址
 
@@ -386,11 +387,11 @@ int main(int argc, const char** argv) {
 SPLIT全开  
 ![SPLIT全开](screenshots/sllvm_split_full.png)
 
-### 内联子函数(`INLINE`)
+### 内联子函数
 
 将指定函数的所有子函数内联到当前函数中
 
-### 安全防护(`SEC`)
+### 安全防护
 
 将反调试逻辑插入到函数中
 
